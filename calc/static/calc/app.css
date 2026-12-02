@@ -798,6 +798,7 @@ body.theme-dark .select {
 .accordion[open] .accordion-summary { border-bottom: 1px solid var(--border); }
 .accordion .cost-items-table { padding: 4px 16px 14px; }
 .accordion[open] .cost-items-table { display: table; margin-top: 8px; }
+.inflation-breakdown { overflow-x: auto; }
 
 
 /* ==========================================================================
