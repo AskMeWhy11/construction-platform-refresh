@@ -69,7 +69,7 @@ Released under the [MIT](LICENSE) license.
 ### Features
 
 - **Calculator.** Enter object parameters (location, purpose, building class, number of floors, area, parking, finishing, start date) and get timelines and cost.
-- **Inflation markup.** The 30% / 40% / 30% spending schedule determines the opening balance for each month. Each month applies the full rate from the inflation table to that balance.
+- **Inflation markup.** The first month applies the full rate to the construction budget. Later months apply the change in rate to the budget plus accrued markup. The monthly breakdown also shows spending under the 30% / 40% / 30% schedule.
 - **Social load.** Number of preschool (DOO) and school (SOSH) places by norms and their cost.
 - **Ground parking.** Cost of parking spaces by city rate.
 - **Cost items.** Configurable percentage breakdown of construction cost (items and sub-items).
@@ -336,9 +336,10 @@ floor_multiplier = 1.25 if floors >= 30 else 1
 base_cost = rest_area × price_per_sqm × floor_multiplier
           + apartments_area × (price_per_sqm + finish_rate)
 
-# Inflation: spending follows the 30 % / 40 % / 30 % schedule
-remaining_month = base_cost − Σ spend_before_month
-inflation_amount = Σ (remaining_month × rate_month)
+# Inflation: the rate before the first construction month is set to zero
+accrual_base_month = base_cost + Σ markup_before_month
+markup_month = accrual_base_month × (rate_month − rate_previous_month)
+inflation_amount = Σ markup_month
 construction_cost = base_cost + inflation_amount
 
 # Social load
@@ -389,7 +390,7 @@ python manage.py test calc.tests -v 2
 | `test_monthlyinflation_import` | 11 | header optional, upsert, duplicate months, rollback, permissions, broken file, extension |
 | `test_monthlyinflation_export` | 7 | sorting, empty table, headers, round-trip, permissions |
 | `test_monthlyinflation_precision` | 17 | 7 decimals, format boundaries, compatibility with 4-decimal data |
-| `test_inflation_calculation` | 2 | opening balance, full rate, zero rate, end of the rate table |
+| `test_inflation_calculation` | 2 | capitalization, rate changes, zero rate, end of the rate table |
 | `test_costrate_pivot_import` | 6 | preserving trailing zeros, preview, application |
 | `test_costrate_pivot_export` | 9 | city and class order, empty cells, export headers |
 
@@ -521,7 +522,7 @@ The project is released under the [MIT](LICENSE) license. You are free to use, m
 ### Возможности
 
 - **Калькулятор.** Ввод параметров объекта (локация, назначение, класс строительства, этажность, площадь, парковка, отделка, дата начала) и расчёт сроков и стоимости.
-- **Инфляционное удорожание.** График затрат 30 % / 40 % / 30 % определяет остаток бюджета на начало каждого месяца. На этот остаток начисляется полная ставка за соответствующий месяц из справочника инфляции.
+- **Инфляционное удорожание.** В первом месяце полная ставка применяется к бюджету строительства. Дальше разница между ставками начисляется на бюджет с накопленным удорожанием. В помесячной разбивке также показаны затраты по графику 30 % / 40 % / 30 %.
 - **Социальная нагрузка.** Количество мест ДОО и СОШ по нормативам и их стоимость.
 - **Наземный паркинг.** Стоимость машиномест по тарифу города.
 - **Статьи расходов.** Настраиваемый процентный разрез стоимости строительства (статьи и подстатьи).
@@ -788,9 +789,10 @@ floor_multiplier = 1.25 при floors ≥ 30, иначе 1
 base_cost = rest_area × price_per_sqm × floor_multiplier
           + apartments_area × (price_per_sqm + finish_rate)
 
-# Инфляция: затраты распределяются по графику 30 % / 40 % / 30 %
-остаток_месяца = base_cost − Σ затраты_до_начала_месяца
-inflation_amount = Σ (остаток_месяца × ставка_месяца)
+# Инфляция: ставка перед первым месяцем строительства принимается равной нулю
+база_месяца = base_cost + Σ удорожание_до_начала_месяца
+удорожание_месяца = база_месяца × (ставка_месяца − ставка_предыдущего_месяца)
+inflation_amount = Σ удорожание_месяца
 construction_cost = base_cost + inflation_amount
 
 # Социальная нагрузка
@@ -841,7 +843,7 @@ python manage.py test calc.tests -v 2
 | `test_monthlyinflation_import` | 11 | шапка опциональна, upsert, дубли месяца, откат, права, битый файл, расширение |
 | `test_monthlyinflation_export` | 7 | сортировка, пустая таблица, заголовки, round-trip, права |
 | `test_monthlyinflation_precision` | 17 | 7 знаков, границы формата, совместимость с 4-значными данными |
-| `test_inflation_calculation` | 2 | остаток на начало месяца, полная ставка, нулевая ставка, конец таблицы ставок |
+| `test_inflation_calculation` | 2 | капитализация, изменение ставки, нулевая ставка, конец таблицы ставок |
 | `test_costrate_pivot_import` | 6 | сохранение конечных нулей, превью, применение |
 | `test_costrate_pivot_export` | 9 | порядок городов и классов, пустые ячейки, заголовки выгрузки |
 

@@ -204,7 +204,8 @@
                     <table class="cost-items-table">
                         <thead>
                             <tr>
-                                <th class="num">Остаток до затрат, ₽</th>
+                                <th class="num">База начисления, ₽</th>
+                                <th class="num">Инфляция по справочнику, %</th>
                                 <th class="num">Ставка начисления, %</th>
                                 <th class="num">Затраты/мес, ₽</th>
                                 <th class="num">Удорожание, ₽</th>
@@ -213,8 +214,9 @@
                         <tbody>
                             {% for r in result.inflation_rows %}
                             <tr class="cost-item-row">
-                                <td class="num">{{ r.remaining|spaces }}</td>
+                                <td class="num">{{ r.accrual_base|spaces }}</td>
                                 <td class="num">{{ r.rate_percent|floatformat:"-5" }}</td>
+                                <td class="num">{{ r.rate_change_percent|floatformat:"-5" }}</td>
                                 <td class="num">{{ r.spend|spaces }}</td>
                                 <td class="num">{{ r.amount|spaces }}</td>
                             </tr>
@@ -222,7 +224,7 @@
                         </tbody>
                         <tfoot>
                             <tr class="cost-item-total">
-                                <td class="num" colspan="3">Итого удорожание</td>
+                                <td class="num" colspan="4">Итого удорожание</td>
                                 <td class="num">{{ result.inflation_amount|spaces }}</td>
                             </tr>
                         </tfoot>
