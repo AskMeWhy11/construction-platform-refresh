@@ -128,6 +128,7 @@ def compute_inflation_increase(base_cost: Decimal, duration_months: int, start_d
         return rows, Decimal("0.00")
     max_month = max(table)
 
+    accrual_base = base_cost
     previous_rate = Decimal("0")
     total = Decimal("0")
     cur_month = start
@@ -136,7 +137,6 @@ def compute_inflation_increase(base_cost: Decimal, duration_months: int, start_d
         for _ in range(period_lengths[period_idx]):
             rate = table.get(cur_month, table[max_month])
             rate_change = rate - previous_rate
-            accrual_base = base_cost + total
             amount = accrual_base * rate_change
             rows.append({
                 "month": cur_month if cur_month <= max_month else max_month,
@@ -148,6 +148,7 @@ def compute_inflation_increase(base_cost: Decimal, duration_months: int, start_d
                 "amount": amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP),
             })
             total += amount
+            accrual_base += amount - spend
             previous_rate = rate
             cur_month += 1
 
